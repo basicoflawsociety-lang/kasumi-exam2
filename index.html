@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>試験勉強スケジュール 生きろ！かすみ！</title>
+
+<style>
+body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: linear-gradient(135deg,#fff3a6,#ffd6e7);
+    margin:0;
+    padding:20px;
+    color:#444;
+}
+
+.container {
+    max-width:900px;
+    margin:auto;
+    background:white;
+    border-radius:25px;
+    padding:25px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+h1 {
+    text-align:center;
+    color:#ff4f81;
+    font-size:38px;
+    margin-bottom:5px;
+}
+
+.message {
+    text-align:center;
+    font-size:30px;
+    font-weight:bold;
+    color:#ff6b35;
+    background:#fff0c2;
+    padding:15px;
+    border-radius:20px;
+    margin-bottom:25px;
+}
+
+.progress-box {
+    background:#e8f8ff;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:20px;
+}
+
+.progress-bar {
+    width:100%;
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.progress {
+    height:25px;
+    width:0%;
+    background:#55d66b;
+    transition:0.3s;
+}
+
+.day {
+    border-radius:20px;
+    padding:15px;
+    margin:15px 0;
+    background:#fff8fb;
+    border-left:10px solid #ff9ec4;
+}
+
+.day h2 {
+    color:#ff5c8a;
+    margin:0 0 10px;
+}
+
+.item {
+    background:#ffffff;
+    padding:8px;
+    margin:6px 0;
+    border-radius:12px;
+}
+
+input[type="checkbox"] {
+    transform:scale(1.4);
+    margin-right:10px;
+}
+
+.footer {
+    text-align:center;
+    font-size:22px;
+    color:#555;
+    margin-top:30px;
+}
+
+button {
+    display:block;
+    margin:20px auto;
+    padding:12px 25px;
+    border:none;
+    border-radius:30px;
+    background:#ff6b81;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+button:hover {
+    background:#ff4065;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+<h1>📚 試験突破大作戦 📚</h1>
+
+<div class="message">
+🔥 生きろ！かすみ！🔥
+</div>
+
+
+<div class="progress-box">
+
+<h2>現在の進捗</h2>
+
+<div class="progress-bar">
+<div class="progress" id="progress"></div>
+</div>
+
+<p id="percent">0％ 完了</p>
+
+</div>
+
+
+
+<div id="schedule"></div>
+
+
+<button onclick="resetCheck()">
+チェックをリセット
+</button>
+
+
+<div class="footer">
+🌈 最後まであきらめるな！🌈
+</div>
+
+
+</div>
+
+
+
+<script>
+
+const schedule = [
+
+["7/11","3時間","科目①（1.5h）","科目②（1.5h）"],
+["7/12","3時間","科目③（1.5h）","科目④（1.5h）"],
+["7/13","3時間","科目⑤（1.5h）","科目⑥（1.5h）"],
+["7/14","3時間","科目⑦（1.5h）","科目⑧（1.5h）"],
+["7/15","3時間","科目⑨（1.5h）","科目⑩（1.5h）"],
+["7/16","3時間","科目⑪（2h）","苦手科目①（1h）"],
+["7/17","3時間","苦手科目② 復習","苦手科目③ 復習"],
+["7/18","3時間","全科目重要事項確認","問題演習"],
+["7/19","3時間","過去問","予想問題・暗記事項総点検"],
+["7/20","3時間","最終確認","弱点補強・試験準備"]
+
+];
+
+
+let html="";
+
+schedule.forEach((day,index)=>{
+
+html += `
+<div class="day">
+
+<h2>📅 ${day[0]}　${day[1]}</h2>
+
+<div class="item">
+<label>
+<input type="checkbox" class="check">
+${day[2]}
+</label>
+</div>
+
+
+<div class="item">
+<label>
+<input type="checkbox" class="check">
+${day[3]}
+</label>
+</div>
+
+</div>
+`;
+
+});
+
+
+document.getElementById("schedule").innerHTML=html;
+
+
+
+const checks=document.querySelectorAll(".check");
+
+
+checks.forEach((c,i)=>{
+
+let saved=localStorage.getItem("study_"+i);
+
+if(saved==="true"){
+    c.checked=true;
+}
+
+c.addEventListener("change",()=>{
+
+localStorage.setItem(
+"study_"+i,
+c.checked
+);
+
+update();
+
+});
+
+});
+
+
+
+function update(){
+
+let done=0;
+
+checks.forEach(c=>{
+if(c.checked) done++;
+});
+
+
+let percent=Math.round(done/checks.length*100);
+
+
+document.getElementById("progress").style.width=
+percent+"%";
+
+document.getElementById("percent").innerHTML=
+percent+"％ 完了 ("+done+"/"+checks.length+")";
+
+}
+
+
+
+function resetCheck(){
+
+if(confirm("チェックを全部消しますか？")){
+
+checks.forEach((c,i)=>{
+
+c.checked=false;
+
+localStorage.removeItem("study_"+i);
+
+});
+
+update();
+
+}
+
+}
+
+
+update();
+
+
+</script>
+
+
+</body>
+</html>
